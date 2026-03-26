@@ -18,7 +18,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { BookOpenCheck, Loader2 } from "lucide-react";
+import { AlertTriangle, BookOpenCheck, Loader2 } from "lucide-react";
 import { ZAKAT_TOPICS } from "@/lib/constants";
 import { useZakat } from "@/context/ZakatContext";
 import { explainZakatRationale } from "@/ai/flows/explain-zakat-rationale";
