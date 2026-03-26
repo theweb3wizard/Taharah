@@ -15,6 +15,7 @@ import {
 import {
   Form,
   FormControl,
+  FormDescription,
   FormField,
   FormItem,
   FormLabel,
@@ -36,12 +37,17 @@ import { useEffect } from "react";
 import { Alert, AlertDescription, AlertTitle } from "../ui/alert";
 import { AlertTriangle } from "lucide-react";
 import { getComplianceInfo } from "@/lib/compliance";
+import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 
 const formSchema = z.object({
   name: z.string().min(2, "Name must be at least 2 characters."),
   value: z.coerce.number().min(0, "Value must be positive."),
   category: z.enum(['cash', 'gold', 'stocks', 'crypto', 'retirement', 'other']),
   isCompliant: z.boolean().default(true),
+  // Meta fields for advanced calculations
+  isPersonalUse: z.boolean().optional(),
+  retirementStatus: z.enum(['pre-retirement', 'post-retirement']).optional(),
+  penaltyPercentage: z.coerce.number().min(0).max(100).optional(),
 });
 
 type AssetFormProps = {
@@ -60,6 +66,9 @@ export default function AssetForm({ isOpen, onOpenChange, assetId }: AssetFormPr
       value: 0,
       category: "cash",
       isCompliant: true,
+      isPersonalUse: false,
+      retirementStatus: 'pre-retirement',
+      penaltyPercentage: 10,
     },
   });
   
@@ -67,13 +76,19 @@ export default function AssetForm({ isOpen, onOpenChange, assetId }: AssetFormPr
 
   const category = form.watch("category");
   const isCompliant = form.watch("isCompliant");
+  const retirementStatus = form.watch("retirementStatus");
   const complianceInfo = getComplianceInfo(category, isCompliant);
 
   useEffect(() => {
-    if (isEditing) {
+    if (isEditing && assetId) {
       const asset = getAssetById(assetId);
       if (asset) {
-        form.reset(asset);
+        form.reset({
+          ...asset,
+          isPersonalUse: asset.meta?.isPersonalUse || false,
+          retirementStatus: asset.meta?.retirementStatus || 'pre-retirement',
+          penaltyPercentage: asset.meta?.penaltyPercentage || 10,
+        });
       }
     } else {
       form.reset({
@@ -81,18 +96,33 @@ export default function AssetForm({ isOpen, onOpenChange, assetId }: AssetFormPr
         value: 0,
         category: "cash",
         isCompliant: true,
+        isPersonalUse: false,
+        retirementStatus: 'pre-retirement',
+        penaltyPercentage: 10,
       });
     }
   }, [assetId, isOpen, form, getAssetById, isEditing]);
 
 
   function onSubmit(values: z.infer<typeof formSchema>) {
-    const assetData = {
+    const assetData: Omit<Asset, 'id'> = {
         name: values.name,
         value: values.value,
         category: values.category,
         isCompliant: values.isCompliant,
+        meta: {}
     }
+
+    if (values.category === 'gold' || values.category === 'silver') {
+      assetData.meta!.isPersonalUse = values.isPersonalUse;
+    }
+    if (values.category === 'retirement') {
+      assetData.meta!.retirementStatus = values.retirementStatus;
+      if (values.retirementStatus === 'pre-retirement') {
+        assetData.meta!.penaltyPercentage = values.penaltyPercentage;
+      }
+    }
+
     if (isEditing && assetId) {
         updateAsset({ id: assetId, ...assetData });
     } else {
@@ -162,6 +192,75 @@ export default function AssetForm({ isOpen, onOpenChange, assetId }: AssetFormPr
                 </FormItem>
               )}
             />
+
+            {(category === 'gold' || category === 'silver') && (
+              <FormField
+                control={form.control}
+                name="isPersonalUse"
+                render={({ field }) => (
+                  <FormItem className="flex flex-row items-start space-x-3 space-y-0 rounded-md border p-4">
+                    <FormControl>
+                      <Checkbox
+                        checked={field.value}
+                        onCheckedChange={field.onChange}
+                      />
+                    </FormControl>
+                    <div className="space-y-1 leading-none">
+                      <FormLabel>For Personal Use?</FormLabel>
+                      <FormDescription>Check if this is for personal adornment.</FormDescription>
+                    </div>
+                  </FormItem>
+                )}
+              />
+            )}
+
+            {category === 'retirement' && (
+              <div className="space-y-4 rounded-md border p-4">
+                <FormField
+                  control={form.control}
+                  name="retirementStatus"
+                  render={({ field }) => (
+                    <FormItem className="space-y-3">
+                      <FormLabel>Retirement Status</FormLabel>
+                      <FormControl>
+                        <RadioGroup
+                          onValueChange={field.onChange}
+                          defaultValue={field.value}
+                          className="flex space-x-4"
+                        >
+                          <FormItem className="flex items-center space-x-2 space-y-0">
+                            <FormControl><RadioGroupItem value="pre-retirement" /></FormControl>
+                            <FormLabel className="font-normal">Pre-Retirement</FormLabel>
+                          </FormItem>
+                          <FormItem className="flex items-center space-x-2 space-y-0">
+                            <FormControl><RadioGroupItem value="post-retirement" /></FormControl>
+                            <FormLabel className="font-normal">Post-Retirement</FormLabel>
+                          </FormItem>
+                        </RadioGroup>
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+                {retirementStatus === 'pre-retirement' && (
+                  <FormField
+                    control={form.control}
+                    name="penaltyPercentage"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Early Withdrawal Penalty (%)</FormLabel>
+                        <FormControl>
+                          <Input type="number" placeholder="10" {...field} />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                )}
+              </div>
+            )}
+
+
             <FormField
               control={form.control}
               name="isCompliant"

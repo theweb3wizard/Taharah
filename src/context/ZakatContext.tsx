@@ -11,6 +11,9 @@ const DEFAULT_SETTINGS: Settings = {
   fiqhSchool: 'Hanafi',
   goldPricePerGram: 75,
   silverPricePerGram: 1,
+  useAdvancedRules: false,
+  stockZakatMethod: 'fullValue', // Default for non-Hanafi. Hanafi always uses fullValue.
+  exemptPersonalGold: true, // Default for Hanafi. Others typically don't exempt.
 };
 
 type ZakatContextType = {
@@ -39,7 +42,11 @@ export function ZakatProvider({ children }: { children: ReactNode }) {
       const storedAssets = localStorage.getItem(ASSETS_STORAGE_KEY);
       const storedSettings = localStorage.getItem(SETTINGS_STORAGE_KEY);
       if (storedAssets) setAssets(JSON.parse(storedAssets));
-      if (storedSettings) setSettings(JSON.parse(storedSettings));
+      if (storedSettings) {
+        // Merge stored settings with defaults to ensure new settings are present after an update
+        const parsedSettings = JSON.parse(storedSettings);
+        setSettings(prev => ({...prev, ...parsedSettings}));
+      }
     } catch (error) {
       console.error("Failed to parse from localStorage", error);
       setAssets([]);
@@ -82,7 +89,7 @@ export function ZakatProvider({ children }: { children: ReactNode }) {
   }, [assets]);
 
   const nisab = useMemo(() => calculateNisab(settings), [settings]);
-  const totalZakatableAssets = useMemo(() => calculateTotalZakatableAssets(assets), [assets]);
+  const totalZakatableAssets = useMemo(() => calculateTotalZakatableAssets(assets, settings), [assets, settings]);
   const zakatDue = useMemo(() => calculateZakatDue(totalZakatableAssets, nisab), [totalZakatableAssets, nisab]);
 
   const value = useMemo(() => ({

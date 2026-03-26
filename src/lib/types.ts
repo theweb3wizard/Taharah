@@ -2,18 +2,30 @@ export type AssetCategory = 'cash' | 'gold' | 'stocks' | 'crypto' | 'retirement'
 
 export type FiqhSchool = 'Hanafi' | 'Shafi\'i' | 'Maliki' | 'Hanbali';
 
+export type StockZakatMethod = 'fullValue' | 'liquidAssets';
+export type RetirementStatus = 'pre-retirement' | 'post-retirement';
+
 export type Asset = {
   id: string;
   name: string;
   category: AssetCategory;
   value: number;
   isCompliant: boolean;
-  // Custom metadata for specific asset types, e.g., zakatable percentage for retirement accounts
-  meta?: Record<string, any>; 
+  // Custom metadata for specific asset types
+  meta?: {
+    // For gold/silver
+    isPersonalUse?: boolean;
+    // For retirement accounts
+    retirementStatus?: RetirementStatus;
+    penaltyPercentage?: number;
+  }; 
 };
 
 export type Settings = {
   fiqhSchool: FiqhSchool;
   goldPricePerGram: number; // in USD
   silverPricePerGram: number; // in USD
+  useAdvancedRules: boolean;
+  stockZakatMethod: StockZakatMethod; // For non-Hanafi schools
+  exemptPersonalGold: boolean; // For Hanafi school, if personal use items are exempt
 };

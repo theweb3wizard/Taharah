@@ -26,6 +26,7 @@ import {
   Gem,
   GanttChart,
   Home,
+  Info,
   Landmark,
   MoreHorizontal,
   PlusCircle,
@@ -52,6 +53,7 @@ import {
 import type { AssetCategory } from "@/lib/types";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { getComplianceInfo } from "@/lib/compliance";
+import { getZakatableValue, getAppliedRuleDescription } from "@/lib/zakat";
 import { cn } from "@/lib/utils";
 
 const categoryIcons: Record<AssetCategory, React.ReactNode> = {
@@ -64,7 +66,7 @@ const categoryIcons: Record<AssetCategory, React.ReactNode> = {
 };
 
 export default function AssetList() {
-  const { assets, removeAsset } = useZakat();
+  const { assets, removeAsset, settings } = useZakat();
   const [isFormOpen, setIsFormOpen] = useState(false);
   const [editingAssetId, setEditingAssetId] = useState<string | null>(null);
 
@@ -102,7 +104,8 @@ export default function AssetList() {
               <TableRow>
                 <TableHead className="w-[50px] hidden md:table-cell"></TableHead>
                 <TableHead>Asset Name</TableHead>
-                <TableHead className="text-right">Value</TableHead>
+                <TableHead className="text-right">Total Value</TableHead>
+                <TableHead className="text-right">Zakatable Value</TableHead>
                 <TableHead className="w-[50px] text-center">Warning</TableHead>
                 <TableHead className="w-[50px]"></TableHead>
               </TableRow>
@@ -111,6 +114,10 @@ export default function AssetList() {
               {assets.length > 0 ? (
                 assets.map((asset) => {
                   const complianceInfo = getComplianceInfo(asset.category, asset.isCompliant);
+                  const zakatableValue = getZakatableValue(asset, settings);
+                  const ruleDescription = getAppliedRuleDescription(asset, settings);
+                  const isValueDifferent = asset.value.toFixed(2) !== zakatableValue.toFixed(2);
+
                   return (
                     <TableRow key={asset.id}>
                       <TableCell className="hidden md:table-cell">
@@ -118,6 +125,27 @@ export default function AssetList() {
                       </TableCell>
                       <TableCell className="font-medium">{asset.name}</TableCell>
                       <TableCell className="text-right">{formatCurrency(asset.value)}</TableCell>
+                      <TableCell className="text-right font-medium">
+                        <TooltipProvider delayDuration={0}>
+                          <Tooltip>
+                            <TooltipTrigger asChild>
+                              <span className={cn(
+                                "inline-flex items-center justify-end gap-1",
+                                isValueDifferent && 'text-primary'
+                                )}>
+                                {formatCurrency(zakatableValue)}
+                                {settings.useAdvancedRules && isValueDifferent && <Info className="h-3 w-3 cursor-help" />}
+                              </span>
+                            </TooltipTrigger>
+                            {ruleDescription && settings.useAdvancedRules && (
+                              <TooltipContent className="max-w-xs">
+                                <p className="font-bold pb-1">Rule Applied:</p>
+                                <p>{ruleDescription}</p>
+                              </TooltipContent>
+                            )}
+                          </Tooltip>
+                        </TooltipProvider>
+                      </TableCell>
                       <TableCell className="text-center">
                         {complianceInfo && (
                           <TooltipProvider delayDuration={0}>
@@ -186,7 +214,7 @@ export default function AssetList() {
                 })
               ) : (
                 <TableRow>
-                  <TableCell colSpan={5} className="h-24 text-center">
+                  <TableCell colSpan={6} className="h-24 text-center">
                     No assets added yet.
                   </TableCell>
                 </TableRow>
