@@ -1,0 +1,177 @@
+"use client";
+
+import { useState } from "react";
+import { useZakat } from "@/context/ZakatContext";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import {
+  AlertTriangle,
+  Bitcoin,
+  CircleDollarSign,
+  Edit,
+  Gem,
+  GanttChart,
+  Home,
+  Landmark,
+  MoreHorizontal,
+  PlusCircle,
+  Trash2,
+} from "lucide-react";
+import AssetForm from "./AssetForm";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "../ui/dropdown-menu";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "@/components/ui/alert-dialog";
+import type { AssetCategory } from "@/lib/types";
+
+const categoryIcons: Record<AssetCategory, React.ReactNode> = {
+  cash: <Landmark className="h-5 w-5 text-muted-foreground" />,
+  gold: <Gem className="h-5 w-5 text-muted-foreground" />,
+  stocks: <GanttChart className="h-5 w-5 text-muted-foreground" />,
+  crypto: <Bitcoin className="h-5 w-5 text-muted-foreground" />,
+  retirement: <Home className="h-5 w-5 text-muted-foreground" />,
+  other: <CircleDollarSign className="h-5 w-5 text-muted-foreground" />,
+};
+
+export default function AssetList() {
+  const { assets, removeAsset } = useZakat();
+  const [isFormOpen, setIsFormOpen] = useState(false);
+  const [editingAssetId, setEditingAssetId] = useState<string | null>(null);
+
+  const handleAddNew = () => {
+    setEditingAssetId(null);
+    setIsFormOpen(true);
+  };
+
+  const handleEdit = (id: string) => {
+    setEditingAssetId(id);
+    setIsFormOpen(true);
+  };
+  
+  const formatCurrency = (value: number) => {
+    return new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(value);
+  }
+
+  return (
+    <>
+      <Card>
+        <CardHeader className="flex flex-row items-center justify-between">
+          <div>
+            <CardTitle className="font-headline">Your Assets</CardTitle>
+            <CardDescription>
+              Manage your zakatable assets portfolio.
+            </CardDescription>
+          </div>
+          <Button onClick={handleAddNew}>
+            <PlusCircle className="mr-2 h-4 w-4" /> Add Asset
+          </Button>
+        </CardHeader>
+        <CardContent>
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead className="w-[50px] hidden md:table-cell"></TableHead>
+                <TableHead>Asset Name</TableHead>
+                <TableHead className="text-right">Value</TableHead>
+                <TableHead className="w-[50px] text-center">Warning</TableHead>
+                <TableHead className="w-[50px]"></TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {assets.length > 0 ? (
+                assets.map((asset) => (
+                  <TableRow key={asset.id}>
+                    <TableCell className="hidden md:table-cell">
+                      {categoryIcons[asset.category]}
+                    </TableCell>
+                    <TableCell className="font-medium">{asset.name}</TableCell>
+                    <TableCell className="text-right">{formatCurrency(asset.value)}</TableCell>
+                    <TableCell className="text-center">
+                      {!asset.isCompliant && (
+                        <AlertTriangle className="h-5 w-5 text-destructive inline-block" />
+                      )}
+                    </TableCell>
+                    <TableCell>
+                      <AlertDialog>
+                        <DropdownMenu>
+                          <DropdownMenuTrigger asChild>
+                            <Button variant="ghost" className="h-8 w-8 p-0">
+                              <span className="sr-only">Open menu</span>
+                              <MoreHorizontal className="h-4 w-4" />
+                            </Button>
+                          </DropdownMenuTrigger>
+                          <DropdownMenuContent align="end">
+                            <DropdownMenuItem onClick={() => handleEdit(asset.id)}>
+                              <Edit className="mr-2 h-4 w-4" /> Edit
+                            </DropdownMenuItem>
+                            <AlertDialogTrigger asChild>
+                              <DropdownMenuItem className="text-destructive focus:text-destructive">
+                                <Trash2 className="mr-2 h-4 w-4" /> Delete
+                              </DropdownMenuItem>
+                            </AlertDialogTrigger>
+                          </DropdownMenuContent>
+                        </DropdownMenu>
+                        <AlertDialogContent>
+                            <AlertDialogHeader>
+                              <AlertDialogTitle>Are you sure?</AlertDialogTitle>
+                              <AlertDialogDescription>
+                                This action cannot be undone. This will permanently delete your asset
+                                and remove its data from your calculations.
+                              </AlertDialogDescription>
+                            </AlertDialogHeader>
+                            <AlertDialogFooter>
+                              <AlertDialogCancel>Cancel</AlertDialogCancel>
+                              <AlertDialogAction
+                                onClick={() => removeAsset(asset.id)}
+                                className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+                              >
+                                Delete
+                              </AlertDialogAction>
+                            </AlertDialogFooter>
+                          </AlertDialogContent>
+                      </AlertDialog>
+                    </TableCell>
+                  </TableRow>
+                ))
+              ) : (
+                <TableRow>
+                  <TableCell colSpan={5} className="h-24 text-center">
+                    No assets added yet.
+                  </TableCell>
+                </TableRow>
+              )}
+            </TableBody>
+          </Table>
+        </CardContent>
+      </Card>
+      <AssetForm isOpen={isFormOpen} onOpenChange={setIsFormOpen} assetId={editingAssetId} />
+    </>
+  );
+}
