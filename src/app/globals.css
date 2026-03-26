@@ -14,47 +14,56 @@ body {
     --card-foreground: 240 10% 3.9%;
     --popover: 0 0% 100%;
     --popover-foreground: 240 10% 3.9%;
-    --primary: 261 67% 84%;
-    --primary-foreground: 240 23% 13%;
-    --secondary: 240 4.8% 95.9%;
-    --secondary-foreground: 240 5.9% 10%;
-    --muted: 240 4.8% 95.9%;
-    --muted-foreground: 240 3.8% 46.1%;
-    --accent: 211 79% 77%;
-    --accent-foreground: 240 23% 13%;
-    --destructive: 0 84.2% 60.2%;
-    --destructive-foreground: 0 0% 98%;
+    --primary: 45 68% 51%;
+    --primary-foreground: 212 35% 8%;
+    --secondary: 161 67% 18%;
+    --secondary-foreground: 210 29% 93%;
+    --muted: 213 14% 15%;
+    --muted-foreground: 213 9% 58%;
+    --accent: 212 100% 67%;
+    --accent-foreground: 212 35% 8%;
+    --destructive: 1 68% 53%;
+    --destructive-foreground: 210 29% 93%;
+    --warning: 40 70% 51%;
+    --warning-foreground: 212 35% 8%;
+    --success: 136 65% 33%;
+    --success-foreground: 210 29% 93%;
     --border: 240 5.9% 90%;
     --input: 240 5.9% 90%;
-    --ring: 240 10% 3.9%;
+    --ring: 212 100% 67%;
     --radius: 0.5rem;
   }
 
   .dark {
-    --background: 240 23% 13%; /* #1A1A26 */
-    --foreground: 0 0% 98%;
-    --card: 240 23% 15%;
-    --card-foreground: 0 0% 98%;
-    --popover: 240 23% 13%;
-    --popover-foreground: 0 0% 98%;
-    --primary: 261 67% 84%; /* #CEB8F2 */
-    --primary-foreground: 240 23% 10%;
-    --secondary: 240 3.7% 15.9%;
-    --secondary-foreground: 0 0% 98%;
-    --muted: 240 3.7% 15.9%;
-    --muted-foreground: 240 5% 64.9%;
-    --accent: 211 79% 77%; /* #95C7F2 */
-    --accent-foreground: 240 23% 13%;
-    --destructive: 0 62.8% 30.6%;
-    --destructive-foreground: 0 0% 98%;
-    --border: 240 3.7% 20%;
-    --input: 240 3.7% 20%;
-    --ring: 211 79% 77%;
-    --chart-1: 261 70% 50%;
-    --chart-2: 211 60% 45%;
-    --chart-3: 160 80% 55%;
-    --chart-4: 30 65% 60%;
-    --chart-5: 340 75% 55%;
+    --background: 212 35% 8%; /* #0D1117 */
+    --foreground: 210 29% 93%; /* #E6EDF3 */
+    --card: 212 17% 11%; /* #161B22 */
+    --card-foreground: 210 29% 93%; /* #E6EDF3 */
+    --popover: 212 17% 11%; /* #161B22 */
+    --popover-foreground: 210 29% 93%; /* #E6EDF3 */
+    --primary: 45 68% 51%; /* #D4AF37 */
+    --primary-foreground: 212 35% 8%; /* #0D1117 */
+    --secondary: 161 67% 18%; /* #0F4C3A */
+    --secondary-foreground: 210 29% 93%; /* #E6EDF3 */
+    --muted: 213 14% 15%; /* #21262D */
+    --muted-foreground: 213 9% 58%; /* #8B949E */
+    --accent: 212 100% 67%; /* #58A6FF */
+    --accent-foreground: 212 35% 8%; /* #0D1117 */
+    --destructive: 1 68% 53%; /* #DA3633 */
+    --destructive-foreground: 210 29% 93%; /* #E6EDF3 */
+    --warning: 40 70% 51%; /* #D29922 */
+    --warning-foreground: 212 35% 8%; /* #0D1117 */
+    --success: 136 65% 33%; /* #238636 */
+    --success-foreground: 210 29% 93%;
+    --border: 214 13% 22%; /* #30363D */
+    --input: 213 14% 15%; /* #21262D */
+    --ring: 212 100% 67%; /* #58A6FF */
+    
+    --chart-1: hsl(var(--primary));
+    --chart-2: hsl(var(--secondary));
+    --chart-3: hsl(var(--accent));
+    --chart-4: hsl(var(--warning));
+    --chart-5: hsl(var(--success));
   }
 }
 
@@ -69,31 +78,15 @@ body {
 
 @layer utilities {
   .animated-gradient {
-    background: linear-gradient(
-      -45deg,
-      hsl(var(--primary) / 0.1),
-      hsl(var(--background)),
-      hsl(var(--accent) / 0.1),
-      hsl(var(--background))
-    );
-    background-size: 400% 400%;
-    animation: gradient-animation 20s ease infinite;
+    background: radial-gradient(ellipse at top, #1a2f23 0%, #0d1117 50%);
   }
 
   .text-glow {
-    text-shadow: 0 0 8px hsl(var(--primary) / 0.8),
-                 0 0 20px hsl(var(--primary) / 0.5);
+    text-shadow: 0 0 8px rgba(249, 224, 118, 0.4),
+                 0 0 20px rgba(212, 175, 55, 0.3);
   }
-}
-
-@keyframes gradient-animation {
-  0% {
-    background-position: 0% 50%;
-  }
-  50% {
-    background-position: 100% 50%;
-  }
-  100% {
-    background-position: 0% 50%;
+  
+  .text-glow-gold {
+    text-shadow: 0 0 40px hsla(45, 68%, 51%, 0.3);
   }
 }

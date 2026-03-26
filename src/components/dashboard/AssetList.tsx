@@ -62,6 +62,7 @@ import { motion, AnimatePresence } from "framer-motion";
 const categoryIcons: Record<AssetCategory, React.ReactNode> = {
   cash: <Landmark className="h-5 w-5 text-muted-foreground" />,
   gold: <Gem className="h-5 w-5 text-muted-foreground" />,
+  silver: <Coins className="h-5 w-5 text-muted-foreground" />,
   stocks: <GanttChart className="h-5 w-5 text-muted-foreground" />,
   crypto: <Bitcoin className="h-5 w-5 text-muted-foreground" />,
   retirement: <Home className="h-5 w-5 text-muted-foreground" />,
@@ -165,7 +166,7 @@ export default function AssetList() {
                                           "h-5 w-5 inline-block",
                                           complianceInfo.severity === "error"
                                             ? "text-destructive"
-                                            : "text-accent"
+                                            : "text-warning"
                                         )}
                                       />
                                     </span>

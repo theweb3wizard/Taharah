@@ -55,7 +55,7 @@ const HeroSection = () => (
         <Link href="/#calculator" passHref>
           <Button size="lg" className="w-full sm:w-auto">Calculate Zakat</Button>
         </Link>
-        <Link href="/#problem" passHref>
+        <Link href="/methodology" passHref>
           <Button size="lg" variant="outline" className="w-full sm:w-auto">Learn More</Button>
         </Link>
       </div>
@@ -226,7 +226,7 @@ const Footer = () => (
 
 export default function Home() {
   return (
-    <div className="flex flex-col min-h-screen w-full bg-[#1A1A26]">
+    <div className="flex flex-col min-h-screen w-full">
       <Header />
       <main>
         <HeroSection />

@@ -8,13 +8,13 @@ interface jsPDFWithAutoTable extends jsPDF {
   autoTable: (options: UserOptions) => jsPDF;
 }
 
-// Color palette from globals.css (dark theme) -> converted to RGB
+// Color palette from the new theme -> converted to RGB
 const colors = {
-  background: [26, 26, 38],
-  foreground: [250, 250, 250],
-  primary: [206, 184, 242],
-  muted: [161, 161, 170],
-  border: [51, 51, 77],
+  background: [13, 17, 23],
+  foreground: [230, 237, 243],
+  primary: [212, 175, 55],
+  muted: [139, 148, 158],
+  border: [48, 54, 61],
 };
 
 const formatCurrency = (value: number) => {

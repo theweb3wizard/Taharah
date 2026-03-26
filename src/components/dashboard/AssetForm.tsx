@@ -283,7 +283,7 @@ export default function AssetForm({ isOpen, onOpenChange, assetId }: AssetFormPr
             />
             
             {complianceInfo && (
-              <Alert variant={complianceInfo.severity === 'error' ? 'destructive' : 'default'} className="mt-4">
+              <Alert variant={complianceInfo.severity === 'error' ? 'destructive' : 'warning'} className="mt-4">
                   <AlertTriangle className="h-4 w-4" />
                   <AlertTitle>
                       {complianceInfo.severity === 'error' ? 'Compliance Issue' : 'Compliance Advisory'}
