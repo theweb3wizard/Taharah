@@ -23,6 +23,7 @@ import { ZAKAT_TOPICS } from "@/lib/constants";
 import { useZakat } from "@/context/ZakatContext";
 import { explainZakatRationale } from "@/ai/flows/explain-zakat-rationale";
 import { Alert, AlertDescription, AlertTitle } from "../ui/alert";
+import { Skeleton } from "@/components/ui/skeleton";
 
 export default function RationaleExplainer() {
   const { settings } = useZakat();
@@ -40,16 +41,21 @@ export default function RationaleExplainer() {
     setError(null);
     setExplanation("");
     startTransition(async () => {
-      const result = await explainZakatRationale({
-        fiqhSchool: settings.fiqhSchool,
-        zakatTopic: topic,
-        userQuestion: question,
-      });
+      try {
+        const result = await explainZakatRationale({
+          fiqhSchool: settings.fiqhSchool,
+          zakatTopic: topic,
+          userQuestion: question,
+        });
 
-      if (result && result.explanation) {
-        setExplanation(result.explanation);
-      } else {
-        setError("Could not generate an explanation. Please try again.");
+        if (result && result.explanation) {
+          setExplanation(result.explanation);
+        } else {
+          throw new Error("The AI returned an empty explanation.");
+        }
+      } catch (e) {
+        console.error(e);
+        setError("Could not generate an explanation. The AI service may be temporarily unavailable. Please try again later.");
       }
     });
   };
@@ -93,16 +99,21 @@ export default function RationaleExplainer() {
       </CardContent>
       <CardFooter className="flex flex-col items-stretch gap-4">
         <Button onClick={handleSubmit} disabled={isPending || !topic}>
-          {isPending ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null}
-          Explain Rationale
+          {isPending ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : "Explain Rationale"}
         </Button>
+
         {isPending && (
-          <div className="space-y-2 text-sm text-muted-foreground">
-            <Loader2 className="mr-2 h-4 w-4 animate-spin inline-block" />
-            Generating explanation...
+          <div className="space-y-4 rounded-lg border bg-background/50 p-4">
+            <Skeleton className="h-5 w-1/4" />
+            <div className="space-y-2">
+                <Skeleton className="h-4 w-full" />
+                <Skeleton className="h-4 w-full" />
+                <Skeleton className="h-4 w-5/6" />
+            </div>
           </div>
         )}
-        {explanation && (
+        
+        {explanation && !isPending && (
           <Alert>
             <AlertTitle className="font-headline">Explanation</AlertTitle>
             <AlertDescription className="prose prose-sm dark:prose-invert max-w-none text-foreground whitespace-pre-wrap font-body">
