@@ -2,20 +2,23 @@
 
 import { useZakat } from "@/context/ZakatContext";
 import { Skeleton } from "@/components/ui/skeleton";
-import { Header } from "./Header";
 import ZakatSummary from "../dashboard/ZakatSummary";
 import AssetList from "../dashboard/AssetList";
 import SettingsPanel from "../dashboard/SettingsPanel";
 import RationaleExplainer from "../dashboard/RationaleExplainer";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent, CardHeader } from "@/components/ui/card";
+import { Button } from "../ui/button";
+import Link from "next/link";
+import { FileText } from "lucide-react";
 
 function DashboardSkeleton() {
     return (
         <div className="space-y-8">
-            <div className="grid gap-4 md:grid-cols-3">
+            <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
                 <Card><CardHeader><Skeleton className="h-6 w-3/4" /></CardHeader><CardContent><Skeleton className="h-8 w-1/2" /></CardContent></Card>
                 <Card><CardHeader><Skeleton className="h-6 w-3/4" /></CardHeader><CardContent><Skeleton className="h-8 w-1/2" /></CardContent></Card>
                 <Card><CardHeader><Skeleton className="h-6 w-3/4" /></CardHeader><CardContent><Skeleton className="h-8 w-1/2" /></CardContent></Card>
+                 <Card><CardHeader><Skeleton className="h-6 w-3/4" /></CardHeader><CardContent><Skeleton className="h-8 w-1/2" /></CardContent></Card>
             </div>
             <Card>
                 <CardHeader>
@@ -35,13 +38,20 @@ export default function MainLayout() {
   const { isInitialized } = useZakat();
 
   return (
-    <div className="flex min-h-screen w-full flex-col">
-      <Header />
-      <main className="flex flex-1 flex-col gap-4 p-4 md:gap-8 md:p-8">
+    <main className="flex flex-1 flex-col gap-4 p-4 md:gap-8 md:p-8">
+        <div className="flex items-center justify-between gap-4">
+            <h1 className="font-headline text-3xl font-bold tracking-tight">Dashboard</h1>
+             <Link href="/report" passHref>
+              <Button>
+                <FileText className="mr-2 h-4 w-4" />
+                Generate Report
+              </Button>
+            </Link>
+        </div>
         {!isInitialized ? (
           <DashboardSkeleton />
         ) : (
-          <div className="grid gap-6 md:grid-cols-[1fr_340px]">
+          <div className="grid gap-6 lg:grid-cols-[1fr_340px]">
             <div className="flex flex-col gap-6">
               <ZakatSummary />
               <AssetList />
@@ -53,6 +63,5 @@ export default function MainLayout() {
           </div>
         )}
       </main>
-    </div>
   );
 }

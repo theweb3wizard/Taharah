@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import { useZakat } from "@/context/ZakatContext";
 import {
   Table,
@@ -170,7 +171,10 @@ export default function AssetList() {
                                     </span>
                                   </TooltipTrigger>
                                   <TooltipContent className="max-w-sm">
-                                    <p>{complianceInfo.long}</p>
+                                    <p className="mb-2">{complianceInfo.long}</p>
+                                    <Link href="/methodology#asset-rulings" className="text-sm text-primary hover:underline">
+                                        Learn more in our Methodology guide.
+                                    </Link>
                                   </TooltipContent>
                                 </Tooltip>
                             )}
