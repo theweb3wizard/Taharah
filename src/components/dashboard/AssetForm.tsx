@@ -33,6 +33,9 @@ import type { Asset } from "@/lib/types";
 import { useZakat } from "@/context/ZakatContext";
 import { Checkbox } from "../ui/checkbox";
 import { useEffect } from "react";
+import { Alert, AlertDescription, AlertTitle } from "../ui/alert";
+import { AlertTriangle } from "lucide-react";
+import { getComplianceInfo } from "@/lib/compliance";
 
 const formSchema = z.object({
   name: z.string().min(2, "Name must be at least 2 characters."),
@@ -61,6 +64,10 @@ export default function AssetForm({ isOpen, onOpenChange, assetId }: AssetFormPr
   });
   
   const isEditing = !!assetId;
+
+  const category = form.watch("category");
+  const isCompliant = form.watch("isCompliant");
+  const complianceInfo = getComplianceInfo(category, isCompliant);
 
   useEffect(() => {
     if (isEditing) {
@@ -175,6 +182,19 @@ export default function AssetForm({ isOpen, onOpenChange, assetId }: AssetFormPr
                 </FormItem>
               )}
             />
+            
+            {complianceInfo && (
+              <Alert variant={complianceInfo.severity === 'error' ? 'destructive' : 'default'} className="mt-4">
+                  <AlertTriangle className="h-4 w-4" />
+                  <AlertTitle>
+                      {complianceInfo.severity === 'error' ? 'Compliance Issue' : 'Compliance Advisory'}
+                  </AlertTitle>
+                  <AlertDescription>
+                      {complianceInfo.short}
+                  </AlertDescription>
+              </Alert>
+            )}
+
             <DialogFooter>
               <Button type="submit">{isEditing ? 'Save Changes' : 'Add Asset'}</Button>
             </DialogFooter>

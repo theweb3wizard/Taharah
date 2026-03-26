@@ -50,6 +50,9 @@ import {
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
 import type { AssetCategory } from "@/lib/types";
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
+import { getComplianceInfo } from "@/lib/compliance";
+import { cn } from "@/lib/utils";
 
 const categoryIcons: Record<AssetCategory, React.ReactNode> = {
   cash: <Landmark className="h-5 w-5 text-muted-foreground" />,
@@ -106,60 +109,81 @@ export default function AssetList() {
             </TableHeader>
             <TableBody>
               {assets.length > 0 ? (
-                assets.map((asset) => (
-                  <TableRow key={asset.id}>
-                    <TableCell className="hidden md:table-cell">
-                      {categoryIcons[asset.category]}
-                    </TableCell>
-                    <TableCell className="font-medium">{asset.name}</TableCell>
-                    <TableCell className="text-right">{formatCurrency(asset.value)}</TableCell>
-                    <TableCell className="text-center">
-                      {!asset.isCompliant && (
-                        <AlertTriangle className="h-5 w-5 text-destructive inline-block" />
-                      )}
-                    </TableCell>
-                    <TableCell>
-                      <AlertDialog>
-                        <DropdownMenu>
-                          <DropdownMenuTrigger asChild>
-                            <Button variant="ghost" className="h-8 w-8 p-0">
-                              <span className="sr-only">Open menu</span>
-                              <MoreHorizontal className="h-4 w-4" />
-                            </Button>
-                          </DropdownMenuTrigger>
-                          <DropdownMenuContent align="end">
-                            <DropdownMenuItem onClick={() => handleEdit(asset.id)}>
-                              <Edit className="mr-2 h-4 w-4" /> Edit
-                            </DropdownMenuItem>
-                            <AlertDialogTrigger asChild>
-                              <DropdownMenuItem className="text-destructive focus:text-destructive">
-                                <Trash2 className="mr-2 h-4 w-4" /> Delete
+                assets.map((asset) => {
+                  const complianceInfo = getComplianceInfo(asset.category, asset.isCompliant);
+                  return (
+                    <TableRow key={asset.id}>
+                      <TableCell className="hidden md:table-cell">
+                        {categoryIcons[asset.category]}
+                      </TableCell>
+                      <TableCell className="font-medium">{asset.name}</TableCell>
+                      <TableCell className="text-right">{formatCurrency(asset.value)}</TableCell>
+                      <TableCell className="text-center">
+                        {complianceInfo && (
+                          <TooltipProvider delayDuration={0}>
+                            <Tooltip>
+                              <TooltipTrigger asChild>
+                                <span className="cursor-help">
+                                  <AlertTriangle
+                                    className={cn(
+                                      "h-5 w-5 inline-block",
+                                      complianceInfo.severity === "error"
+                                        ? "text-destructive"
+                                        : "text-accent"
+                                    )}
+                                  />
+                                </span>
+                              </TooltipTrigger>
+                              <TooltipContent className="max-w-sm">
+                                <p>{complianceInfo.long}</p>
+                              </TooltipContent>
+                            </Tooltip>
+                          </TooltipProvider>
+                        )}
+                      </TableCell>
+                      <TableCell>
+                        <AlertDialog>
+                          <DropdownMenu>
+                            <DropdownMenuTrigger asChild>
+                              <Button variant="ghost" className="h-8 w-8 p-0">
+                                <span className="sr-only">Open menu</span>
+                                <MoreHorizontal className="h-4 w-4" />
+                              </Button>
+                            </DropdownMenuTrigger>
+                            <DropdownMenuContent align="end">
+                              <DropdownMenuItem onClick={() => handleEdit(asset.id)}>
+                                <Edit className="mr-2 h-4 w-4" /> Edit
                               </DropdownMenuItem>
-                            </AlertDialogTrigger>
-                          </DropdownMenuContent>
-                        </DropdownMenu>
-                        <AlertDialogContent>
-                            <AlertDialogHeader>
-                              <AlertDialogTitle>Are you sure?</AlertDialogTitle>
-                              <AlertDialogDescription>
-                                This action cannot be undone. This will permanently delete your asset
-                                and remove its data from your calculations.
-                              </AlertDialogDescription>
-                            </AlertDialogHeader>
-                            <AlertDialogFooter>
-                              <AlertDialogCancel>Cancel</AlertDialogCancel>
-                              <AlertDialogAction
-                                onClick={() => removeAsset(asset.id)}
-                                className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
-                              >
-                                Delete
-                              </AlertDialogAction>
-                            </AlertDialogFooter>
-                          </AlertDialogContent>
-                      </AlertDialog>
-                    </TableCell>
-                  </TableRow>
-                ))
+                              <AlertDialogTrigger asChild>
+                                <DropdownMenuItem className="text-destructive focus:text-destructive">
+                                  <Trash2 className="mr-2 h-4 w-4" /> Delete
+                                </DropdownMenuItem>
+                              </AlertDialogTrigger>
+                            </DropdownMenuContent>
+                          </DropdownMenu>
+                          <AlertDialogContent>
+                              <AlertDialogHeader>
+                                <AlertDialogTitle>Are you sure?</AlertDialogTitle>
+                                <AlertDialogDescription>
+                                  This action cannot be undone. This will permanently delete your asset
+                                  and remove its data from your calculations.
+                                </AlertDialogDescription>
+                              </AlertDialogHeader>
+                              <AlertDialogFooter>
+                                <AlertDialogCancel>Cancel</AlertDialogCancel>
+                                <AlertDialogAction
+                                  onClick={() => removeAsset(asset.id)}
+                                  className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+                                >
+                                  Delete
+                                </AlertDialogAction>
+                              </AlertDialogFooter>
+                            </AlertDialogContent>
+                        </AlertDialog>
+                      </TableCell>
+                    </TableRow>
+                  );
+                })
               ) : (
                 <TableRow>
                   <TableCell colSpan={5} className="h-24 text-center">
