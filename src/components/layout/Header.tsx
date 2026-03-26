@@ -4,7 +4,7 @@ import { usePathname } from 'next/navigation';
 import { Button } from "@/components/ui/button";
 import { Menu } from "lucide-react";
 import { Logo } from "@/components/Logo";
-import { Sheet, SheetTrigger, SheetContent } from "@/components/ui/sheet";
+import { Sheet, SheetTrigger, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { cn } from "@/lib/utils";
 import React from "react";
 
@@ -64,6 +64,9 @@ export function Header() {
                     </Button>
                 </SheetTrigger>
                 <SheetContent side="left" className="pt-12">
+                    <SheetHeader>
+                        <SheetTitle className="sr-only">Navigation Menu</SheetTitle>
+                    </SheetHeader>
                     <nav className="flex flex-col gap-6 text-lg font-medium">
                         <NavLinkItems />
                     </nav>
