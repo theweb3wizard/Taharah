@@ -3,6 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useZakat } from "@/context/ZakatContext";
+import React from 'react';
 import {
   Table,
   TableBody,
@@ -21,15 +22,9 @@ import {
 import { Button } from "@/components/ui/button";
 import {
   AlertTriangle,
-  Bitcoin,
-  CircleDollarSign,
   Coins,
   Edit,
-  Gem,
-  GanttChart,
-  Home,
   Info,
-  Landmark,
   MoreHorizontal,
   PlusCircle,
   Trash2,
@@ -52,22 +47,13 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
-import type { AssetCategory } from "@/lib/types";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { getComplianceInfo } from "@/lib/compliance";
 import { getZakatableValue, getAppliedRuleDescription } from "@/lib/zakat";
 import { cn } from "@/lib/utils";
 import { motion, AnimatePresence } from "framer-motion";
+import { categoryIconMap } from "@/components/icons";
 
-const categoryIcons: Record<AssetCategory, React.ReactNode> = {
-  cash: <Landmark className="h-5 w-5 text-muted-foreground" />,
-  gold: <Gem className="h-5 w-5 text-muted-foreground" />,
-  silver: <Coins className="h-5 w-5 text-muted-foreground" />,
-  stocks: <GanttChart className="h-5 w-5 text-muted-foreground" />,
-  crypto: <Bitcoin className="h-5 w-5 text-muted-foreground" />,
-  retirement: <Home className="h-5 w-5 text-muted-foreground" />,
-  other: <CircleDollarSign className="h-5 w-5 text-muted-foreground" />,
-};
 
 export default function AssetList() {
   const { assets, removeAsset, settings } = useZakat();
@@ -123,6 +109,7 @@ export default function AssetList() {
                       const zakatableValue = getZakatableValue(asset, settings);
                       const ruleDescription = getAppliedRuleDescription(asset, settings);
                       const isValueDifferent = asset.value.toFixed(2) !== zakatableValue.toFixed(2);
+                      const icon = React.cloneElement(categoryIconMap[asset.category], { className: 'h-5 w-5 text-muted-foreground' });
 
                       return (
                         <motion.tr
@@ -133,7 +120,7 @@ export default function AssetList() {
                           exit={{ opacity: 0, x: -50, transition: { duration: 0.2 } }}
                         >
                           <TableCell className="hidden md:table-cell">
-                            {categoryIcons[asset.category]}
+                            {icon}
                           </TableCell>
                           <TableCell className="font-medium">{asset.name}</TableCell>
                           <TableCell className="text-right">{formatCurrency(asset.value)}</TableCell>
