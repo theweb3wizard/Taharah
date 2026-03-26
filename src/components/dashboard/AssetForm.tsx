@@ -42,7 +42,7 @@ import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 const formSchema = z.object({
   name: z.string().min(2, "Name must be at least 2 characters."),
   value: z.coerce.number().min(0, "Value must be positive."),
-  category: z.enum(['cash', 'gold', 'stocks', 'crypto', 'retirement', 'other']),
+  category: z.enum(['cash', 'gold', 'silver', 'stocks', 'crypto', 'retirement', 'other']),
   isCompliant: z.boolean().default(true),
   // Meta fields for advanced calculations
   isPersonalUse: z.boolean().optional(),

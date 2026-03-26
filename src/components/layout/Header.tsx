@@ -10,7 +10,7 @@ import React from "react";
 
 const navLinks = [
   { href: "/", label: "Calculator" },
-  { href: "/history", label: "History", disabled: true },
+  { href: "/history", label: "History" },
   { href: "/methodology", label: "Methodology" },
 ];
 

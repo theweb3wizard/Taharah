@@ -1,11 +1,13 @@
 "use client";
 
 import { createContext, useContext, useState, useEffect, useMemo, useCallback, type ReactNode } from 'react';
-import type { Asset, Settings } from '@/lib/types';
+import type { Asset, Settings, CalculationSnapshot } from '@/lib/types';
 import { calculateNisab, calculateTotalZakatableAssets, calculateZakatDue } from '@/lib/zakat';
 
 const ASSETS_STORAGE_KEY = 'taharah-assets';
 const SETTINGS_STORAGE_KEY = 'taharah-settings';
+const HISTORY_STORAGE_KEY = 'taharah-history';
+const MAX_HISTORY_ENTRIES = 50;
 
 const DEFAULT_SETTINGS: Settings = {
   fiqhSchool: 'Hanafi',
@@ -23,11 +25,15 @@ type ZakatContextType = {
   nisab: number;
   totalZakatableAssets: number;
   zakatDue: number;
+  history: CalculationSnapshot[];
   addAsset: (asset: Omit<Asset, 'id'>) => void;
   updateAsset: (asset: Asset) => void;
   removeAsset: (id: string) => void;
   updateSettings: (newSettings: Partial<Settings>) => void;
   getAssetById: (id: string) => Asset | undefined;
+  saveCalculationToHistory: () => void;
+  restoreFromHistory: (id: string) => void;
+  deleteFromHistory: (id: string) => void;
 };
 
 const ZakatContext = createContext<ZakatContextType | undefined>(undefined);
@@ -36,21 +42,26 @@ export function ZakatProvider({ children }: { children: ReactNode }) {
   const [isInitialized, setIsInitialized] = useState(false);
   const [assets, setAssets] = useState<Asset[]>([]);
   const [settings, setSettings] = useState<Settings>(DEFAULT_SETTINGS);
+  const [history, setHistory] = useState<CalculationSnapshot[]>([]);
 
   useEffect(() => {
     try {
       const storedAssets = localStorage.getItem(ASSETS_STORAGE_KEY);
       const storedSettings = localStorage.getItem(SETTINGS_STORAGE_KEY);
+      const storedHistory = localStorage.getItem(HISTORY_STORAGE_KEY);
+
       if (storedAssets) setAssets(JSON.parse(storedAssets));
       if (storedSettings) {
-        // Merge stored settings with defaults to ensure new settings are present after an update
         const parsedSettings = JSON.parse(storedSettings);
         setSettings(prev => ({...prev, ...parsedSettings}));
       }
+      if (storedHistory) setHistory(JSON.parse(storedHistory));
+
     } catch (error) {
       console.error("Failed to parse from localStorage", error);
       setAssets([]);
       setSettings(DEFAULT_SETTINGS);
+      setHistory([]);
     } finally {
       setIsInitialized(true);
     }
@@ -61,11 +72,12 @@ export function ZakatProvider({ children }: { children: ReactNode }) {
       try {
         localStorage.setItem(ASSETS_STORAGE_KEY, JSON.stringify(assets));
         localStorage.setItem(SETTINGS_STORAGE_KEY, JSON.stringify(settings));
+        localStorage.setItem(HISTORY_STORAGE_KEY, JSON.stringify(history));
       } catch (error) {
         console.error("Failed to save to localStorage", error);
       }
     }
-  }, [assets, settings, isInitialized]);
+  }, [assets, settings, history, isInitialized]);
 
   const addAsset = useCallback((assetData: Omit<Asset, 'id'>) => {
     const newAsset: Asset = { ...assetData, id: crypto.randomUUID() };
@@ -88,6 +100,35 @@ export function ZakatProvider({ children }: { children: ReactNode }) {
     return assets.find(asset => asset.id === id);
   }, [assets]);
 
+  const saveCalculationToHistory = useCallback(() => {
+    const snapshotNisab = calculateNisab(settings);
+    const snapshotTotalZakatableAssets = calculateTotalZakatableAssets(assets, settings);
+    const snapshotZakatDue = calculateZakatDue(snapshotTotalZakatableAssets, snapshotNisab);
+
+    const newSnapshot: CalculationSnapshot = {
+      id: crypto.randomUUID(),
+      date: new Date().toISOString(),
+      assets,
+      settings,
+      nisab: snapshotNisab,
+      totalZakatableAssets: snapshotTotalZakatableAssets,
+      zakatDue: snapshotZakatDue,
+    };
+    setHistory(prev => [newSnapshot, ...prev].slice(0, MAX_HISTORY_ENTRIES));
+  }, [assets, settings]);
+
+  const restoreFromHistory = useCallback((id: string) => {
+    const snapshot = history.find(item => item.id === id);
+    if (snapshot) {
+      setAssets(snapshot.assets);
+      setSettings(snapshot.settings);
+    }
+  }, [history]);
+  
+  const deleteFromHistory = useCallback((id: string) => {
+    setHistory(prev => prev.filter(item => item.id !== id));
+  }, []);
+
   const nisab = useMemo(() => calculateNisab(settings), [settings]);
   const totalZakatableAssets = useMemo(() => calculateTotalZakatableAssets(assets, settings), [assets, settings]);
   const zakatDue = useMemo(() => calculateZakatDue(totalZakatableAssets, nisab), [totalZakatableAssets, nisab]);
@@ -99,12 +140,16 @@ export function ZakatProvider({ children }: { children: ReactNode }) {
     nisab,
     totalZakatableAssets,
     zakatDue,
+    history,
     addAsset,
     updateAsset,
     removeAsset,
     updateSettings,
     getAssetById,
-  }), [isInitialized, assets, settings, nisab, totalZakatableAssets, zakatDue, addAsset, updateAsset, removeAsset, updateSettings, getAssetById]);
+    saveCalculationToHistory,
+    restoreFromHistory,
+    deleteFromHistory,
+  }), [isInitialized, assets, settings, nisab, totalZakatableAssets, zakatDue, history, addAsset, updateAsset, removeAsset, updateSettings, getAssetById, saveCalculationToHistory, restoreFromHistory, deleteFromHistory]);
 
   return <ZakatContext.Provider value={value}>{children}</ZakatContext.Provider>;
 }

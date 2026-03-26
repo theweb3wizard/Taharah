@@ -1,4 +1,4 @@
-export type AssetCategory = 'cash' | 'gold' | 'stocks' | 'crypto' | 'retirement' | 'other';
+export type AssetCategory = 'cash' | 'gold' | 'silver' | 'stocks' | 'crypto' | 'retirement' | 'other';
 
 export type FiqhSchool = 'Hanafi' | 'Shafi\'i' | 'Maliki' | 'Hanbali';
 
@@ -28,4 +28,14 @@ export type Settings = {
   useAdvancedRules: boolean;
   stockZakatMethod: StockZakatMethod; // For non-Hanafi schools
   exemptPersonalGold: boolean; // For Hanafi school, if personal use items are exempt
+};
+
+export type CalculationSnapshot = {
+  id: string;
+  date: string; // ISO string
+  assets: Asset[];
+  settings: Settings;
+  nisab: number;
+  totalZakatableAssets: number;
+  zakatDue: number;
 };

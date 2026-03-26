@@ -9,7 +9,8 @@ import RationaleExplainer from "../dashboard/RationaleExplainer";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { Button } from "../ui/button";
 import Link from "next/link";
-import { FileText } from "lucide-react";
+import { FileText, Save } from "lucide-react";
+import { useToast } from "@/hooks/use-toast";
 
 function DashboardSkeleton() {
     return (
@@ -35,18 +36,33 @@ function DashboardSkeleton() {
 }
 
 export default function MainLayout() {
-  const { isInitialized } = useZakat();
+  const { isInitialized, saveCalculationToHistory } = useZakat();
+  const { toast } = useToast();
+
+  const handleSave = () => {
+    saveCalculationToHistory();
+    toast({
+      title: "Calculation Saved",
+      description: "Your current portfolio has been saved to your history.",
+    });
+  };
 
   return (
     <main className="flex flex-1 flex-col gap-4 p-4 md:gap-8 md:p-8">
         <div className="flex items-center justify-between gap-4">
             <h1 className="font-headline text-3xl font-bold tracking-tight">Dashboard</h1>
-             <Link href="/report" passHref>
-              <Button>
-                <FileText className="mr-2 h-4 w-4" />
-                Generate Report
-              </Button>
-            </Link>
+            <div className="flex items-center gap-2">
+                <Button variant="outline" onClick={handleSave}>
+                    <Save className="mr-2 h-4 w-4" />
+                    Save to History
+                </Button>
+                <Link href="/report" passHref>
+                  <Button>
+                    <FileText className="mr-2 h-4 w-4" />
+                    Generate Report
+                  </Button>
+                </Link>
+            </div>
         </div>
         {!isInitialized ? (
           <DashboardSkeleton />

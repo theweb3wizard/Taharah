@@ -4,7 +4,8 @@ export const FIQH_SCHOOLS: FiqhSchool[] = ['Hanafi', 'Shafi\'i', 'Maliki', 'Hanb
 
 export const ASSET_CATEGORIES: { value: AssetCategory, label: string }[] = [
   { value: 'cash', label: 'Cash & Bank Balances' },
-  { value: 'gold', label: 'Gold & Silver' },
+  { value: 'gold', label: 'Gold' },
+  { value: 'silver', label: 'Silver' },
   { value: 'stocks', label: 'Stocks & Shares' },
   { value: 'crypto', label: 'Cryptocurrency' },
   { value: 'retirement', label: 'Retirement Accounts (401k, IRA)' },
