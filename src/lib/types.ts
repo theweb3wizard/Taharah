@@ -1,4 +1,4 @@
-export type AssetCategory = 'cash' | 'gold' | 'silver' | 'stocks' | 'crypto' | 'retirement' | 'other';
+export type AssetCategory = 'cash' | 'gold' | 'silver' | 'stocks' | 'crypto' | 'retirement' | 'other' | 'sukuk';
 
 export type FiqhSchool = 'Hanafi' | 'Shafi\'i' | 'Maliki' | 'Hanbali';
 
@@ -9,15 +9,41 @@ export type Asset = {
   id: string;
   name: string;
   category: AssetCategory;
-  value: number;
+  value: number; // This is the final calculated market value
   isCompliant: boolean;
-  // Custom metadata for specific asset types
   meta?: {
+    // For cash
+    currency?: string;
+    
     // For gold/silver
     isPersonalUse?: boolean;
+    weightInGrams?: number;
+    purity?: number; // e.g. 0.999 for 24k, 0.9167 for 22k
+    pricePerGram?: number;
+
+    // For stocks
+    ticker?: string;
+    shares?: number;
+    pricePerShare?: number;
+    costBasis?: number;
+
+    // For crypto
+    token?: string;
+    quantity?: number;
+    pricePerCoin?: number;
+    isSpeculative?: boolean;
+
     // For retirement accounts
     retirementStatus?: RetirementStatus;
     penaltyPercentage?: number;
+    accountType?: string; // e.g., '401k', 'IRA'
+    vestedAmount?: number;
+
+    // For Sukuk
+    faceValue?: number;
+    marketValue?: number; // Might be the same as 'value'
+    holdingType?: 'trade' | 'investment';
+    maturityDate?: string;
   }; 
 };
 
