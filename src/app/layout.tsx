@@ -5,8 +5,8 @@ import { AppProvider } from '@/components/layout/AppProvider';
 import { Toaster } from '@/components/ui/toaster';
 
 export const metadata: Metadata = {
-  title: 'Taharah',
-  description: 'A modern Zakat calculation and portfolio management tool.',
+  title: 'Taharah | Modern Zakat Calculator',
+  description: 'Calculate Zakat on stocks, crypto, and modern assets. Privacy-first. Sharia-compliant.',
 };
 
 export default function RootLayout({
@@ -15,7 +15,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className="dark">
+    <html lang="en" className="dark scroll-smooth">
       <head>
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />

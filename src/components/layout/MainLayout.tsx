@@ -48,9 +48,9 @@ export default function MainLayout() {
   };
 
   return (
-    <main className="flex flex-1 flex-col gap-4 p-4 md:gap-8 md:p-8">
+    <main id="calculator" className="flex flex-1 flex-col gap-4 md:gap-8 rounded-lg border bg-card text-card-foreground shadow-sm p-4 md:p-8">
         <div className="flex items-center justify-between gap-4">
-            <h1 className="font-headline text-3xl font-bold tracking-tight">Dashboard</h1>
+            <h1 className="font-headline text-3xl font-bold tracking-tight">Your Zakat Dashboard</h1>
             <div className="flex items-center gap-2">
                 <Button variant="outline" onClick={handleSave}>
                     <Save className="mr-2 h-4 w-4" />

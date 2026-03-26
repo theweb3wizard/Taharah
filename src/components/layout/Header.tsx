@@ -9,7 +9,7 @@ import { cn } from "@/lib/utils";
 import React from "react";
 
 const navLinks = [
-  { href: "/", label: "Calculator" },
+  { href: "/#calculator", label: "Calculator", isAnchor: true },
   { href: "/history", label: "History" },
   { href: "/methodology", label: "Methodology" },
 ];
@@ -20,27 +20,34 @@ export function Header() {
 
   const NavLinkItems = () => (
     <>
-      {navLinks.map((link) => (
-        <Link 
-          key={link.href}
-          href={link.href} 
-          onClick={() => isSheetOpen && setIsSheetOpen(false)}
-          className={cn(
-            "transition-colors hover:text-primary",
-            pathname === link.href ? "text-primary font-semibold" : "text-muted-foreground",
-            link.disabled && "pointer-events-none opacity-50"
-          )}
-        >
-          {link.label}
-        </Link>
-      ))}
+      {navLinks.map((link) => {
+        const isActive = link.isAnchor ? pathname === '/' : pathname === link.href;
+        return (
+          <Link 
+            key={link.href}
+            href={link.href} 
+            onClick={() => isSheetOpen && setIsSheetOpen(false)}
+            className={cn(
+              "transition-colors hover:text-primary",
+              isActive ? "text-primary font-semibold" : "text-muted-foreground",
+            )}
+          >
+            {link.label}
+          </Link>
+        )
+      })}
+       <a href="https://github.com/firebase/studio-extra-sauce" target="_blank" rel="noopener noreferrer" className="text-muted-foreground hover:text-primary transition-colors">
+          GitHub
+        </a>
     </>
   );
   
   return (
     <header className="sticky top-0 z-40 w-full border-b bg-background/80 backdrop-blur-sm">
       <div className="container flex h-16 items-center justify-between">
-        <Logo />
+        <Link href="/" aria-label="Homepage">
+          <Logo />
+        </Link>
         
         {/* Desktop Nav */}
         <nav className="hidden md:flex items-center gap-6 text-sm font-medium">
